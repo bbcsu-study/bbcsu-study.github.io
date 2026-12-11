@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>BBCSU Learning Portal</title>
 
 <style>
@@ -17,8 +18,23 @@ body {
     color: #222;
 }
 
-/* LOGIN PAGE */
-#loginPage {
+header {
+    background: #173765;
+    color: white;
+    text-align: center;
+    padding: 30px 15px;
+}
+
+header h1 {
+    font-size: 23px;
+    margin: 0 0 8px;
+}
+
+header p {
+    margin: 6px 0;
+}
+
+.login-page {
     min-height: 100vh;
     display: flex;
     justify-content: center;
@@ -53,12 +69,6 @@ body {
 
 .login-box h2 {
     color: #173765;
-    margin-bottom: 8px;
-}
-
-.login-box p {
-    color: #666;
-    font-size: 14px;
 }
 
 input {
@@ -70,19 +80,19 @@ input {
     font-size: 16px;
 }
 
-button {
+.login-btn,
+.explore {
+    background: #173765;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 6px;
+    font-size: 15px;
     cursor: pointer;
 }
 
 .login-btn {
     width: 100%;
-    padding: 14px;
-    background: #173765;
-    color: white;
-    border: none;
-    border-radius: 7px;
-    font-size: 16px;
-    font-weight: bold;
 }
 
 #error {
@@ -91,30 +101,9 @@ button {
     margin-top: 12px;
 }
 
-/* HOMEPAGE */
-#homePage {
-    display: none;
-}
-
-header {
-    background: #173765;
-    color: white;
-    text-align: center;
-    padding: 30px 15px;
-}
-
-header h1 {
-    font-size: 23px;
-    margin: 0 0 8px;
-}
-
-header p {
-    margin: 5px 0;
-}
-
 .welcome {
     text-align: center;
-    padding: 35px 15px 15px;
+    padding: 30px 15px 15px;
 }
 
 .welcome h2 {
@@ -147,13 +136,27 @@ header p {
 }
 
 .explore {
-    background: #173765;
-    color: white;
-    border: none;
-    padding: 11px 25px;
-    border-radius: 6px;
-    font-size: 15px;
     margin-top: 10px;
+}
+
+.back-area {
+    text-align: center;
+    padding: 25px;
+}
+
+.page-title {
+    text-align: center;
+    padding: 25px 15px 10px;
+}
+
+.page-title h2 {
+    color: #173765;
+}
+
+.message {
+    text-align: center;
+    padding: 30px 15px;
+    color: #666;
 }
 
 footer {
@@ -162,14 +165,14 @@ footer {
     color: #777;
     font-size: 13px;
 }
-
 </style>
 </head>
 
 <body>
 
 <!-- LOGIN PAGE -->
-<div id="loginPage">
+
+<div id="loginPage" class="login-page">
 
     <div class="login-box">
 
@@ -197,89 +200,218 @@ footer {
 </div>
 
 
-<!-- HOMEPAGE -->
-<div id="homePage">
+<!-- MAIN HOMEPAGE -->
+
+<div id="homePage" style="display:none;">
 
     <header>
-
         <h1>B BOROOAH COLLEGE STUDENTS' UNION</h1>
-
         <p>2026–27</p>
-
         <p>An Initiative by Assistant General Secretary</p>
-
     </header>
 
     <section class="welcome">
-
         <h2>Welcome to the Learning Portal</h2>
-
         <p>Access your study materials and chapter-wise notes.</p>
-
     </section>
 
     <div class="container">
 
         <div class="card">
-
             <h2>HS 1st Year</h2>
-
             <p>Science | Arts | Commerce</p>
-
-            <button class="explore" onclick="comingSoon()">
+            <button class="explore" onclick="showPage('hs1Page')">
                 Explore
             </button>
-
         </div>
 
         <div class="card">
-
             <h2>HS 2nd Year</h2>
-
             <p>Science | Arts | Commerce</p>
-
-            <button class="explore" onclick="comingSoon()">
+            <button class="explore" onclick="showPage('hs2Page')">
                 Explore
             </button>
-
         </div>
 
         <div class="card">
-
             <h2>CORE</h2>
-
             <p>English | Assamese | Alternative English</p>
-
-            <button class="explore" onclick="comingSoon()">
+            <button class="explore" onclick="showPage('corePage')">
                 Explore
             </button>
-
         </div>
 
     </div>
 
     <footer>
-
         © 2026–27 B Borooah College Students' Union
         <br><br>
         Developed as a Student Initiative
-
     </footer>
+
+</div>
+
+
+<!-- HS 1ST YEAR PAGE -->
+
+<div id="hs1Page" style="display:none;">
+
+    <header>
+        <h1>HS 1ST YEAR</h1>
+        <p>Select Your Stream</p>
+    </header>
+
+    <div class="container">
+
+        <div class="card">
+            <h2>Science</h2>
+            <button class="explore" onclick="openStream('HS 1st Year','Science')">
+                Explore
+            </button>
+        </div>
+
+        <div class="card">
+            <h2>Arts</h2>
+            <button class="explore" onclick="openStream('HS 1st Year','Arts')">
+                Explore
+            </button>
+        </div>
+
+        <div class="card">
+            <h2>Commerce</h2>
+            <button class="explore" onclick="openStream('HS 1st Year','Commerce')">
+                Explore
+            </button>
+        </div>
+
+    </div>
+
+    <div class="back-area">
+        <button class="explore" onclick="goHome()">Back to Home</button>
+    </div>
+
+</div>
+
+
+<!-- HS 2ND YEAR PAGE -->
+
+<div id="hs2Page" style="display:none;">
+
+    <header>
+        <h1>HS 2ND YEAR</h1>
+        <p>Select Your Stream</p>
+    </header>
+
+    <div class="container">
+
+        <div class="card">
+            <h2>Science</h2>
+            <button class="explore" onclick="openStream('HS 2nd Year','Science')">
+                Explore
+            </button>
+        </div>
+
+        <div class="card">
+            <h2>Arts</h2>
+            <button class="explore" onclick="openStream('HS 2nd Year','Arts')">
+                Explore
+            </button>
+        </div>
+
+        <div class="card">
+            <h2>Commerce</h2>
+            <button class="explore" onclick="openStream('HS 2nd Year','Commerce')">
+                Explore
+            </button>
+        </div>
+
+    </div>
+
+    <div class="back-area">
+        <button class="explore" onclick="goHome()">Back to Home</button>
+    </div>
+
+</div>
+
+
+<!-- CORE PAGE -->
+
+<div id="corePage" style="display:none;">
+
+    <header>
+        <h1>CORE SUBJECTS</h1>
+        <p>Select Your Subject</p>
+    </header>
+
+    <div class="container">
+
+        <div class="card">
+            <h2>English</h2>
+            <button class="explore" onclick="openCore('English')">
+                Explore
+            </button>
+        </div>
+
+        <div class="card">
+            <h2>Assamese</h2>
+            <button class="explore" onclick="openCore('Assamese')">
+                Explore
+            </button>
+        </div>
+
+        <div class="card">
+            <h2>Alternative English</h2>
+            <button class="explore" onclick="openCore('Alternative English')">
+                Explore
+            </button>
+        </div>
+
+    </div>
+
+    <div class="back-area">
+        <button class="explore" onclick="goHome()">Back to Home</button>
+    </div>
+
+</div>
+
+
+<!-- STREAM / SUBJECT PLACEHOLDER PAGE -->
+
+<div id="detailPage" style="display:none;">
+
+    <header>
+        <h1 id="detailTitle"></h1>
+        <p id="detailSubtitle"></p>
+    </header>
+
+    <div class="message">
+        <h2>Study Materials</h2>
+        <p>Chapter-wise notes will be available here soon.</p>
+    </div>
+
+    <div class="back-area">
+        <button class="explore" onclick="goBack()">
+            Go Back
+        </button>
+    </div>
 
 </div>
 
 
 <script>
 
+const ACCESS_CODE = "BBCSU/AGS26";
+
+let previousPage = "homePage";
+
+
 function login() {
 
     const code = document.getElementById("accessCode").value;
 
-    if (code === "BBCSU/AGS26") {
+    if (code === ACCESS_CODE) {
 
-        document.getElementById("loginPage").style.display = "none";
-
-        document.getElementById("homePage").style.display = "block";
+        showPage("homePage");
 
     } else {
 
@@ -290,17 +422,85 @@ function login() {
 
 }
 
-function comingSoon() {
 
-    alert("This section will be available soon!");
+function showPage(pageId) {
+
+    const pages = [
+        "loginPage",
+        "homePage",
+        "hs1Page",
+        "hs2Page",
+        "corePage",
+        "detailPage"
+    ];
+
+    pages.forEach(function(page) {
+
+        document.getElementById(page).style.display = "none";
+
+    });
+
+    document.getElementById(pageId).style.display =
+        pageId === "loginPage" ? "flex" : "block";
 
 }
 
-document.getElementById("accessCode").addEventListener("keypress", function(event) {
-    if (event.key === "Enter") {
-        login();
+
+function goHome() {
+
+    showPage("homePage");
+
+}
+
+
+function openStream(year, stream) {
+
+    previousPage = year === "HS 1st Year"
+        ? "hs1Page"
+        : "hs2Page";
+
+    document.getElementById("detailTitle").innerText =
+        year + " - " + stream;
+
+    document.getElementById("detailSubtitle").innerText =
+        "Select your subjects";
+
+    showPage("detailPage");
+
+}
+
+
+function openCore(subject) {
+
+    previousPage = "corePage";
+
+    document.getElementById("detailTitle").innerText = subject;
+
+    document.getElementById("detailSubtitle").innerText =
+        "CORE Subject";
+
+    showPage("detailPage");
+
+}
+
+
+function goBack() {
+
+    showPage(previousPage);
+
+}
+
+
+document.getElementById("accessCode").addEventListener(
+    "keypress",
+    function(event) {
+
+        if (event.key === "Enter") {
+            login();
+        }
+
     }
-});
+);
 
 </script>
 
