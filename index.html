@@ -6,120 +6,303 @@
 <title>BBCSU Learning Portal</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-    background: #f4f6fa;
+    background: #f3f5fa;
     color: #222;
 }
 
-header {
-    background: #172b55;
-    color: white;
-    text-align: center;
-    padding: 35px 15px;
+/* LOGIN PAGE */
+#loginPage {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #142b55, #263f72);
 }
 
-header h1 { font-size: 22px; }
-header h3 { margin: 8px; }
-header p { color: #e8d6a5; }
+.login-box {
+    background: white;
+    width: 100%;
+    max-width: 400px;
+    padding: 35px 25px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+}
 
-.container {
-    max-width: 850px;
-    margin: 35px auto;
-    padding: 15px;
+.logo {
+    background: #173765;
+    color: white;
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 22px;
+    margin: 0 auto 18px;
+}
+
+.login-box h2 {
+    color: #173765;
+    margin-bottom: 8px;
+}
+
+.login-box p {
+    color: #666;
+    font-size: 14px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    margin: 18px 0 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+button {
+    cursor: pointer;
+}
+
+.login-btn {
+    width: 100%;
+    padding: 14px;
+    background: #173765;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+#error {
+    color: red;
+    font-size: 14px;
+    margin-top: 12px;
+}
+
+/* HOMEPAGE */
+#homePage {
+    display: none;
+}
+
+header {
+    background: #173765;
+    color: white;
+    text-align: center;
+    padding: 30px 15px;
+}
+
+header h1 {
+    font-size: 23px;
+    margin: 0 0 8px;
+}
+
+header p {
+    margin: 5px 0;
 }
 
 .welcome {
     text-align: center;
-    margin-bottom: 30px;
+    padding: 35px 15px 15px;
 }
 
-.welcome h2 { color: #172b55; }
+.welcome h2 {
+    color: #173765;
+}
 
-.cards {
+.container {
+    max-width: 950px;
+    margin: auto;
+    padding: 15px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: 20px;
 }
 
 .card {
     background: white;
-    padding: 30px 15px;
-    text-align: center;
+    padding: 28px 20px;
     border-radius: 12px;
-    box-shadow: 0 3px 12px #00000012;
-    border-top: 5px solid #a52a3a;
+    text-align: center;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
 }
 
-.card h2 { color: #172b55; }
+.card h2 {
+    color: #173765;
+}
 
-.card button {
-    background: #172b55;
+.card p {
+    color: #666;
+}
+
+.explore {
+    background: #173765;
     color: white;
     border: none;
-    padding: 12px 28px;
+    padding: 11px 25px;
     border-radius: 6px;
-    cursor: pointer;
+    font-size: 15px;
+    margin-top: 10px;
 }
-
-.card button:hover { background: #a52a3a; }
 
 footer {
-    background: #172b55;
-    color: white;
     text-align: center;
-    padding: 20px;
-    margin-top: 50px;
+    padding: 25px 10px;
+    color: #777;
+    font-size: 13px;
 }
+
 </style>
 </head>
 
 <body>
 
-<header>
-    <h1>B BOROOAH COLLEGE STUDENTS' UNION</h1>
-    <h3>2026–27</h3>
-    <p>An Initiative by Assistant General Secretary</p>
-</header>
+<!-- LOGIN PAGE -->
+<div id="loginPage">
 
-<div class="container">
+    <div class="login-box">
 
-    <div class="welcome">
-        <h2>Welcome to the Learning Portal</h2>
-        <p>Access your study materials and chapter-wise notes.</p>
-    </div>
+        <div class="logo">BBCSU</div>
 
-    <div class="cards">
+        <h2>Student Login</h2>
 
-        <div class="card">
-            <h2>HS 1st Year</h2>
-            <p>Science | Arts | Commerce</p>
-            <button onclick="alert('HS 1st Year')">Explore</button>
-        </div>
+        <p>B Borooah College Students' Union</p>
+        <p>Enter your access code to continue.</p>
 
-        <div class="card">
-            <h2>HS 2nd Year</h2>
-            <p>Science | Arts | Commerce</p>
-            <button onclick="alert('HS 2nd Year')">Explore</button>
-        </div>
+        <input
+            type="password"
+            id="accessCode"
+            placeholder="Enter Access Code"
+        >
 
-        <div class="card">
-            <h2>CORE</h2>
-            <p>English | Assamese | Alternative English</p>
-            <button onclick="alert('CORE Subjects')">Explore</button>
-        </div>
+        <button class="login-btn" onclick="login()">
+            LOGIN
+        </button>
+
+        <div id="error"></div>
 
     </div>
+
 </div>
 
-<footer>
-    © 2026–27 B Borooah College Students' Union
-    <br>
-    Developed as a Student Initiative
-</footer>
+
+<!-- HOMEPAGE -->
+<div id="homePage">
+
+    <header>
+
+        <h1>B BOROOAH COLLEGE STUDENTS' UNION</h1>
+
+        <p>2026–27</p>
+
+        <p>An Initiative by Assistant General Secretary</p>
+
+    </header>
+
+    <section class="welcome">
+
+        <h2>Welcome to the Learning Portal</h2>
+
+        <p>Access your study materials and chapter-wise notes.</p>
+
+    </section>
+
+    <div class="container">
+
+        <div class="card">
+
+            <h2>HS 1st Year</h2>
+
+            <p>Science | Arts | Commerce</p>
+
+            <button class="explore" onclick="comingSoon()">
+                Explore
+            </button>
+
+        </div>
+
+        <div class="card">
+
+            <h2>HS 2nd Year</h2>
+
+            <p>Science | Arts | Commerce</p>
+
+            <button class="explore" onclick="comingSoon()">
+                Explore
+            </button>
+
+        </div>
+
+        <div class="card">
+
+            <h2>CORE</h2>
+
+            <p>English | Assamese | Alternative English</p>
+
+            <button class="explore" onclick="comingSoon()">
+                Explore
+            </button>
+
+        </div>
+
+    </div>
+
+    <footer>
+
+        © 2026–27 B Borooah College Students' Union
+        <br><br>
+        Developed as a Student Initiative
+
+    </footer>
+
+</div>
+
+
+<script>
+
+function login() {
+
+    const code = document.getElementById("accessCode").value;
+
+    if (code === "BBCSU/AGS26") {
+
+        document.getElementById("loginPage").style.display = "none";
+
+        document.getElementById("homePage").style.display = "block";
+
+    } else {
+
+        document.getElementById("error").innerText =
+        "Incorrect access code. Please try again.";
+
+    }
+
+}
+
+function comingSoon() {
+
+    alert("This section will be available soon!");
+
+}
+
+document.getElementById("accessCode").addEventListener("keypress", function(event) {
+    if (event.key === "Enter") {
+        login();
+    }
+});
+
+</script>
 
 </body>
 </html>
