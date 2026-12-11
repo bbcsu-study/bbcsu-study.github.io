@@ -3,12 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>B Borooah College Students' Union</title>
+<title>BBCSU Learning Portal</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -21,29 +19,12 @@ header {
     background: #172b55;
     color: white;
     text-align: center;
-    padding: 30px 15px;
+    padding: 35px 15px;
 }
 
-.logo {
-    width: 85px;
-    height: 85px;
-    object-fit: contain;
-    margin-bottom: 10px;
-}
-
-header h1 {
-    font-size: 23px;
-    margin: 8px 0;
-}
-
-header p {
-    font-size: 14px;
-    margin: 8px 0;
-}
-
-.tagline {
-    color: #e8d6a5;
-}
+header h1 { font-size: 22px; }
+header h3 { margin: 8px; }
+header p { color: #e8d6a5; }
 
 .container {
     max-width: 850px;
@@ -53,53 +34,45 @@ header p {
 
 .welcome {
     text-align: center;
-    margin-bottom: 25px;
+    margin-bottom: 30px;
 }
 
-.welcome h2 {
-    color: #172b55;
-}
+.welcome h2 { color: #172b55; }
 
 .cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 18px;
+    gap: 20px;
 }
 
 .card {
     background: white;
-    padding: 25px 15px;
+    padding: 30px 15px;
     text-align: center;
     border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-    border-top: 4px solid #a52a3a;
+    box-shadow: 0 3px 12px #00000012;
+    border-top: 5px solid #a52a3a;
 }
 
-.card h3 {
-    color: #172b55;
-}
+.card h2 { color: #172b55; }
 
 .card button {
     background: #172b55;
     color: white;
     border: none;
-    padding: 11px 25px;
+    padding: 12px 28px;
     border-radius: 6px;
-    font-size: 15px;
     cursor: pointer;
 }
 
-.card button:hover {
-    background: #a52a3a;
-}
+.card button:hover { background: #a52a3a; }
 
 footer {
-    text-align: center;
     background: #172b55;
     color: white;
-    padding: 18px;
+    text-align: center;
+    padding: 20px;
     margin-top: 50px;
-    font-size: 13px;
 }
 </style>
 </head>
@@ -109,7 +82,7 @@ footer {
 <header>
     <h1>B BOROOAH COLLEGE STUDENTS' UNION</h1>
     <h3>2026–27</h3>
-    <p class="tagline">An Initiative by Assistant General Secretary</p>
+    <p>An Initiative by Assistant General Secretary</p>
 </header>
 
 <div class="container">
@@ -122,9 +95,31 @@ footer {
     <div class="cards">
 
         <div class="card">
-            <h3>HS 1st Year</h3>
+            <h2>HS 1st Year</h2>
             <p>Science | Arts | Commerce</p>
-            <button onclick="selectClass('HS 1st Year')">Explore</button>
+            <button onclick="alert('HS 1st Year')">Explore</button>
         </div>
 
-        <div class="card
+        <div class="card">
+            <h2>HS 2nd Year</h2>
+            <p>Science | Arts | Commerce</p>
+            <button onclick="alert('HS 2nd Year')">Explore</button>
+        </div>
+
+        <div class="card">
+            <h2>CORE</h2>
+            <p>English | Assamese | Alternative English</p>
+            <button onclick="alert('CORE Subjects')">Explore</button>
+        </div>
+
+    </div>
+</div>
+
+<footer>
+    © 2026–27 B Borooah College Students' Union
+    <br>
+    Developed as a Student Initiative
+</footer>
+
+</body>
+</html>
