@@ -80,6 +80,10 @@ input {
     font-size: 16px;
 }
 
+button {
+    cursor: pointer;
+}
+
 .login-btn,
 .explore {
     background: #173765;
@@ -88,7 +92,6 @@ input {
     padding: 12px 25px;
     border-radius: 6px;
     font-size: 15px;
-    cursor: pointer;
 }
 
 .login-btn {
@@ -153,9 +156,16 @@ input {
     color: #173765;
 }
 
+.coming {
+    color: #9a6b12;
+    font-weight: bold;
+    font-size: 16px;
+    margin-top: 18px;
+}
+
 .message {
     text-align: center;
-    padding: 30px 15px;
+    padding: 35px 15px;
     color: #666;
 }
 
@@ -165,6 +175,7 @@ footer {
     color: #777;
     font-size: 13px;
 }
+
 </style>
 </head>
 
@@ -220,7 +231,7 @@ footer {
         <div class="card">
             <h2>HS 1st Year</h2>
             <p>Science | Arts | Commerce</p>
-            <button class="explore" onclick="showPage('hs1Page')">
+            <button class="explore" onclick="openYear('HS 1st Year')">
                 Explore
             </button>
         </div>
@@ -228,7 +239,7 @@ footer {
         <div class="card">
             <h2>HS 2nd Year</h2>
             <p>Science | Arts | Commerce</p>
-            <button class="explore" onclick="showPage('hs2Page')">
+            <button class="explore" onclick="openYear('HS 2nd Year')">
                 Explore
             </button>
         </div>
@@ -236,7 +247,7 @@ footer {
         <div class="card">
             <h2>CORE</h2>
             <p>English | Assamese | Alternative English</p>
-            <button class="explore" onclick="showPage('corePage')">
+            <button class="explore" onclick="openCore()">
                 Explore
             </button>
         </div>
@@ -252,12 +263,12 @@ footer {
 </div>
 
 
-<!-- HS 1ST YEAR PAGE -->
+<!-- YEAR PAGE -->
 
-<div id="hs1Page" style="display:none;">
+<div id="yearPage" style="display:none;">
 
     <header>
-        <h1>HS 1ST YEAR</h1>
+        <h1 id="yearTitle"></h1>
         <p>Select Your Stream</p>
     </header>
 
@@ -265,70 +276,51 @@ footer {
 
         <div class="card">
             <h2>Science</h2>
-            <button class="explore" onclick="openStream('HS 1st Year','Science')">
+            <p>Physics | Chemistry | Zoology | Botany</p>
+            <button class="explore" onclick="openStream('Science')">
                 Explore
             </button>
         </div>
 
         <div class="card">
             <h2>Arts</h2>
-            <button class="explore" onclick="openStream('HS 1st Year','Arts')">
+            <p>Economics | Education | Geography | History | Political Science</p>
+            <button class="explore" onclick="openStream('Arts')">
                 Explore
             </button>
         </div>
 
         <div class="card">
             <h2>Commerce</h2>
-            <button class="explore" onclick="openStream('HS 1st Year','Commerce')">
-                Explore
-            </button>
+            <div class="coming">Coming Soon</div>
         </div>
 
     </div>
 
     <div class="back-area">
-        <button class="explore" onclick="goHome()">Back to Home</button>
+        <button class="explore" onclick="goHome()">
+            Back to Home
+        </button>
     </div>
 
 </div>
 
 
-<!-- HS 2ND YEAR PAGE -->
+<!-- SUBJECT LIST PAGE -->
 
-<div id="hs2Page" style="display:none;">
+<div id="subjectPage" style="display:none;">
 
     <header>
-        <h1>HS 2ND YEAR</h1>
-        <p>Select Your Stream</p>
+        <h1 id="subjectPageTitle"></h1>
+        <p id="subjectPageSubtitle"></p>
     </header>
 
-    <div class="container">
-
-        <div class="card">
-            <h2>Science</h2>
-            <button class="explore" onclick="openStream('HS 2nd Year','Science')">
-                Explore
-            </button>
-        </div>
-
-        <div class="card">
-            <h2>Arts</h2>
-            <button class="explore" onclick="openStream('HS 2nd Year','Arts')">
-                Explore
-            </button>
-        </div>
-
-        <div class="card">
-            <h2>Commerce</h2>
-            <button class="explore" onclick="openStream('HS 2nd Year','Commerce')">
-                Explore
-            </button>
-        </div>
-
-    </div>
+    <div class="container" id="subjectList"></div>
 
     <div class="back-area">
-        <button class="explore" onclick="goHome()">Back to Home</button>
+        <button class="explore" onclick="goBack()">
+            Go Back
+        </button>
     </div>
 
 </div>
@@ -347,21 +339,21 @@ footer {
 
         <div class="card">
             <h2>English</h2>
-            <button class="explore" onclick="openCore('English')">
+            <button class="explore" onclick="openCoreSubject('English')">
                 Explore
             </button>
         </div>
 
         <div class="card">
             <h2>Assamese</h2>
-            <button class="explore" onclick="openCore('Assamese')">
+            <button class="explore" onclick="openCoreSubject('Assamese')">
                 Explore
             </button>
         </div>
 
         <div class="card">
             <h2>Alternative English</h2>
-            <button class="explore" onclick="openCore('Alternative English')">
+            <button class="explore" onclick="openCoreSubject('Alternative English')">
                 Explore
             </button>
         </div>
@@ -369,24 +361,26 @@ footer {
     </div>
 
     <div class="back-area">
-        <button class="explore" onclick="goHome()">Back to Home</button>
+        <button class="explore" onclick="goHome()">
+            Back to Home
+        </button>
     </div>
 
 </div>
 
 
-<!-- STREAM / SUBJECT PLACEHOLDER PAGE -->
+<!-- CHAPTER NOTES PLACEHOLDER -->
 
 <div id="detailPage" style="display:none;">
 
     <header>
         <h1 id="detailTitle"></h1>
-        <p id="detailSubtitle"></p>
+        <p>Chapter-wise Study Materials</p>
     </header>
 
     <div class="message">
-        <h2>Study Materials</h2>
-        <p>Chapter-wise notes will be available here soon.</p>
+        <h2>Notes Coming Soon</h2>
+        <p>Chapter-wise PDF notes will be added here.</p>
     </div>
 
     <div class="back-area">
@@ -402,6 +396,7 @@ footer {
 
 const ACCESS_CODE = "BBCSU/AGS26";
 
+let currentYear = "";
 let previousPage = "homePage";
 
 
@@ -411,6 +406,7 @@ function login() {
 
     if (code === ACCESS_CODE) {
 
+        document.getElementById("error").innerText = "";
         showPage("homePage");
 
     } else {
@@ -428,16 +424,14 @@ function showPage(pageId) {
     const pages = [
         "loginPage",
         "homePage",
-        "hs1Page",
-        "hs2Page",
+        "yearPage",
+        "subjectPage",
         "corePage",
         "detailPage"
     ];
 
     pages.forEach(function(page) {
-
         document.getElementById(page).style.display = "none";
-
     });
 
     document.getElementById(pageId).style.display =
@@ -453,31 +447,109 @@ function goHome() {
 }
 
 
-function openStream(year, stream) {
+function openYear(year) {
 
-    previousPage = year === "HS 1st Year"
-        ? "hs1Page"
-        : "hs2Page";
+    currentYear = year;
 
-    document.getElementById("detailTitle").innerText =
-        year + " - " + stream;
+    document.getElementById("yearTitle").innerText = year;
 
-    document.getElementById("detailSubtitle").innerText =
-        "Select your subjects";
-
-    showPage("detailPage");
+    showPage("yearPage");
 
 }
 
 
-function openCore(subject) {
+function openStream(stream) {
+
+    previousPage = "yearPage";
+
+    const subjects = {
+
+        Science: [
+            "Physics",
+            "Chemistry",
+            "Zoology",
+            "Botany"
+        ],
+
+        Arts: [
+            "Economics",
+            "Education",
+            "Geography",
+            "History",
+            "Political Science"
+        ]
+
+    };
+
+    document.getElementById("subjectPageTitle").innerText =
+        currentYear + " - " + stream;
+
+    document.getElementById("subjectPageSubtitle").innerText =
+        "Select Your Subject";
+
+    const list = document.getElementById("subjectList");
+
+    list.innerHTML = "";
+
+    subjects[stream].forEach(function(subject) {
+
+        const card = document.createElement("div");
+
+        card.className = "card";
+
+        const heading = document.createElement("h2");
+
+        heading.innerText = subject;
+
+        const button = document.createElement("button");
+
+        button.className = "explore";
+        button.innerText = "Explore";
+
+        button.onclick = function() {
+            openNotes(subject);
+        };
+
+        card.appendChild(heading);
+        card.appendChild(button);
+
+        list.appendChild(card);
+
+    });
+
+    showPage("subjectPage");
+
+}
+
+
+function openCore() {
 
     previousPage = "corePage";
 
-    document.getElementById("detailTitle").innerText = subject;
+    showPage("corePage");
 
-    document.getElementById("detailSubtitle").innerText =
-        "CORE Subject";
+}
+
+
+function openCoreSubject(subject) {
+
+    previousPage = "corePage";
+
+    openNotes(subject);
+
+}
+
+
+function openNotes(subject) {
+
+    if (previousPage !== "corePage") {
+        previousPage = "subjectPage";
+    }
+
+    document.getElementById("detailTitle").innerText =
+        currentYear
+        ? currentYear + " - " + subject
+        : subject;
 
     showPage("detailPage");
 
