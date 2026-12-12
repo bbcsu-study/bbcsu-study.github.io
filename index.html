@@ -1050,7 +1050,31 @@ async function openNotes(subject) {
                 window.location.href = data.signedUrl;
             };
 
-            card.append(title, button);
+            const openButton = document.createElement("button");
+openButton.className = "explore";
+openButton.innerText = "Open PDF";
+openButton.style.margin = "8px";
+
+button.style.margin = "8px";
+
+openButton.onclick = button.onclick;
+
+button.onclick = async function() {
+    const {data, error} = await db.storage
+        .from("chapter-notes")
+        .createSignedUrl(note.file_path, 60, {
+            download: note.chapter_title + ".pdf"
+        });
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    window.location.href = data.signedUrl;
+};
+
+card.append(title, openButton, button);
             box.appendChild(card);
         });
 
