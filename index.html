@@ -1057,7 +1057,30 @@ openButton.style.margin = "8px";
 
 button.style.margin = "8px";
 
-openButton.onclick = button.onclick;
+openButton.onclick = async function() {
+    const viewer = window.open("", "_blank");
+
+    if (!viewer) {
+        alert("Please allow pop-ups.");
+        return;
+    }
+
+    const {data, error} = await db.storage
+        .from("chapter-notes")
+        .download(note.file_path);
+
+    if (error) {
+        viewer.close();
+        alert(error.message);
+        return;
+    }
+
+    const pdf = new Blob([data], {
+        type: "application/pdf"
+    });
+
+    viewer.location.href = URL.createObjectURL(pdf);
+};
 
 button.onclick = async function() {
     const {data, error} = await db.storage
