@@ -715,6 +715,10 @@ async function adminLogin() {
         message.style.color = "green";
         message.innerText =
         "Admin login successful.";
+        document.getElementById("adminPassword").value = "";
+        document.getElementById("adminLoginPage").style.display = "none";
+        document.getElementById("adminDashboard").style.display = "block";
+        await refreshAdmin();
 
     } catch (error) {
         message.style.color = "red";
@@ -802,25 +806,6 @@ if (error || data !== true) {
 throw new Error("Administrator access required.");
 }
 }
-
-const originalAdminLogin = adminLogin;
-
-adminLogin = async function() {
-await originalAdminLogin();
-
-try {
-await requireAdmin();
-
-document.getElementById("adminPassword").value = "";
-document.getElementById("adminLoginPage").style.display = "none";
-document.getElementById("adminDashboard").style.display = "block";
-
-await loadUploadedNotes();
-
-} catch(error) {
-document.getElementById("adminError").innerText = error.message;
-}
-};
 
 function fillOptions(id, rows, placeholder) {
 const select = document.getElementById(id);
@@ -913,7 +898,7 @@ const {error: noteError} = await db
 .insert({
 subject_id: subject,
 chapter_title: chapter,
-file_path: path
+file_path: path, is_published: true
 });
 
 if (noteError) {
@@ -929,7 +914,7 @@ status.innerText = "PDF uploaded successfully!";
 document.getElementById("chapterTitle").value = "";
 document.getElementById("pdfFile").value = "";
 
-await loadUploadedNotes();
+await refreshAdmin();
 
 } catch(error) {
 status.innerText = error.message;
@@ -1147,6 +1132,144 @@ card.append(title, openButton, button);
         box.innerText = error.message;
     }
 }
+</script>
+
+<script>
+const el = id => document.getElementById(id);
+async function query(q) { const {data,error}=await q; if(error) throw error; return data; }
+function action(label, fn) { const b=document.createElement('button'); b.className='explore'; b.style.margin='5px'; b.textContent=label; b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){alert(e.message)}finally{b.disabled=false}}; return b; }
+function cardFor(box,title,desc,buttons) { const c=document.createElement('div');c.className='card';const h=document.createElement('h2');h.textContent=title;c.append(h);if(desc){const p=document.createElement('p');p.textContent=desc;c.append(p)}c.append(...buttons);box.append(c);return c; }
+async function activeStreams(level){return query(db.from('streams').select('*').eq('academic_level',level).eq('is_active',true).order('name'))}
+async function activeSubjects(stream){return query(db.from('subjects').select('*').eq('stream_id',stream.id).eq('is_active',true).order('name'))}
+let selectedStream=null;
+openYear=async function(level){currentYear=level;previousPage='homePage';el('yearTitle').textContent=level;showPage('yearPage');const box=document.querySelector('#yearPage .container');box.textContent='Loading...';try{const rows=await activeStreams(level);box.replaceChildren();for(const stream of rows){const subjects=await activeSubjects(stream);cardFor(box,stream.name,subjects.map(x=>x.name).join(' | '),subjects.length?[action('Explore',()=>openStream(stream))]:[]);if(!subjects.length){const p=document.createElement('div');p.className='coming';p.textContent='Coming Soon';box.lastChild.append(p)}}if(!rows.length)box.textContent='Coming Soon'}catch(e){box.textContent=e.message}};
+openStream=async function(stream){selectedStream=stream;previousPage='yearPage';el('subjectPageTitle').textContent=currentYear+' - '+stream.name;el('subjectPageSubtitle').textContent='Select Your Subject';showPage('subjectPage');const box=el('subjectList');box.textContent='Loading...';try{const rows=await activeSubjects(stream);box.replaceChildren();for(const sub of rows)cardFor(box,sub.name,'',[action('Explore',()=>openNotesById(sub,'subjectPage'))]);if(!rows.length)box.textContent='Coming Soon'}catch(e){box.textContent=e.message}};
+openCore=async function(){currentYear='';previousPage='homePage';showPage('corePage');const box=document.querySelector('#corePage .container');box.textContent='Loading...';try{const streams=await activeStreams('CORE');box.replaceChildren();for(const stream of streams)for(const sub of await activeSubjects(stream))cardFor(box,sub.name,'',[action('Explore',()=>openNotesById(sub,'corePage'))]);if(!box.children.length)box.textContent='Coming Soon'}catch(e){box.textContent=e.message}};
+goBack=function(){if(el('detailPage').style.display!=='none')showPage(previousPage);else if(el('subjectPage').style.display!=='none')openYear(currentYear);else goHome()};
+async function openNotesById(sub,back){previousPage=back;el('detailTitle').textContent=sub.academic_level+' - '+sub.name;showPage('detailPage');const box=document.querySelector('#detailPage .message');box.textContent='Loading notes...';try{const notes=await query(db.from('notes').select('*').eq('subject_id',sub.id).eq('is_published',true).order('chapter_title'));box.replaceChildren();if(!notes.length)box.textContent='Notes Coming Soon';renderNotes(box,notes)}catch(e){box.textContent=e.message}}
+function renderNotes(box,notes){
+        notes.forEach(note => {
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const title = document.createElement("h2");
+            title.innerText = note.chapter_title;
+
+            const button = document.createElement("button");
+            button.className = "explore";
+            button.innerText = "Download PDF";
+
+            button.onclick = async function() {
+                const {data, error} = await db.storage
+                    .from("chapter-notes")
+                    .createSignedUrl(note.file_path, 60);
+
+                if (error) {
+                    alert(error.message);
+                    return;
+                }
+
+                window.location.href = data.signedUrl;
+            };
+
+            const openButton = document.createElement("button");
+openButton.className = "explore";
+openButton.innerText = "Open PDF";
+openButton.style.margin = "8px";
+
+button.style.margin = "8px";
+
+openButton.onclick = async function() {
+    const overlay = document.createElement("div");
+    overlay.style.cssText =
+        "position:fixed;inset:0;background:#eef1f6;z-index:99999;overflow:auto;padding:15px;";
+
+    const close = document.createElement("button");
+    close.className = "explore";
+    close.innerText = "Close PDF";
+    close.onclick = () => overlay.remove();
+
+    const pages = document.createElement("div");
+    pages.innerText = "Loading PDF...";
+
+    overlay.append(close, pages);
+    document.body.appendChild(overlay);
+
+    try {
+        const pdfjs = await import(
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs"
+        );
+
+        pdfjs.GlobalWorkerOptions.workerSrc =
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
+
+        const {data, error} = await db.storage
+            .from("chapter-notes")
+            .download(note.file_path);
+
+        if (error) throw error;
+
+        const pdf = await pdfjs.getDocument({
+            data: new Uint8Array(await data.arrayBuffer())
+        }).promise;
+
+        pages.innerText = "";
+
+        for (let i = 1; i <= pdf.numPages; i++) {
+            if (!overlay.isConnected) break;
+
+            const page = await pdf.getPage(i);
+            const viewport = page.getViewport({
+                scale: 1.5
+            });
+
+            const canvas = document.createElement("canvas");
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            canvas.style.cssText =
+                "width:100%;height:auto;display:block;margin:15px auto;background:white;";
+
+            pages.appendChild(canvas);
+
+            await page.render({
+                canvasContext: canvas.getContext("2d"),
+                viewport: viewport
+            }).promise;
+        }
+
+        await pdf.destroy();
+
+    } catch (error) {
+        pages.innerText = error.message;
+    }
+};
+button.onclick = async function() {
+    const {data, error} = await db.storage
+        .from("chapter-notes")
+        .createSignedUrl(note.file_path, 60, {
+            download: note.chapter_title + ".pdf"
+        });
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    window.location.href = data.signedUrl;
+};
+
+card.append(title, openButton, button);
+            box.appendChild(card);
+        });
+
+
+}
+const management=document.createElement('div');management.className='container';el('adminDashboard').insertBefore(management,el('adminDashboard').querySelector('.back-area'));
+let adminLevel='HS 1st Year';
+async function refreshAdmin(){await requireAdmin();const streams=await query(db.from('streams').select('*').order('name'));const subjects=await query(db.from('subjects').select('*').order('name'));const notes=await query(db.from('notes').select('*').order('created_at',{ascending:false}));const streamMap=new Map(streams.map(x=>[x.id,x]));const subMap=new Map(subjects.map(x=>[x.id,x]));management.replaceChildren();const panel=cardFor(management,'Manage Streams & Subjects','',[]);const level=document.createElement('select');for(const x of ['HS 1st Year','HS 2nd Year','CORE'])level.add(new Option(x,x));level.value=adminLevel;level.onchange=()=>{adminLevel=level.value;refreshAdmin().catch(e=>alert(e.message))};panel.append(level,action('Add Stream',async()=>{const name=prompt('Stream name')?.trim();if(!name)return;await query(db.from('streams').insert({academic_level:adminLevel,name,is_active:true}));await refreshAdmin()}));for(const stream of streams.filter(x=>x.academic_level===adminLevel)){const c=cardFor(panel,stream.name,stream.is_active?'Active':'Inactive',[action('Rename',async()=>renameRow('streams',stream)),action(stream.is_active?'Deactivate':'Reactivate',async()=>toggleRow('streams',stream)),action('Add Subject',async()=>{const name=prompt('Subject name')?.trim();if(!name)return;await query(db.from('subjects').insert({academic_level:stream.academic_level,stream_id:stream.id,name,is_active:true}));await refreshAdmin()})]);for(const sub of subjects.filter(x=>x.stream_id===stream.id))cardFor(c,sub.name,sub.is_active?'Active':'Inactive',[action('Rename',()=>renameRow('subjects',sub)),action(sub.is_active?'Deactivate':'Reactivate',()=>toggleRow('subjects',sub))])}const box=el('uploadedNotes');box.replaceChildren();for(const note of notes){const sub=subMap.get(note.subject_id);const stream=streamMap.get(sub?.stream_id);const c=cardFor(box,note.chapter_title,[sub?.academic_level,stream?.name,sub?.name,note.is_published?'Published':'Unpublished'].filter(Boolean).join(' | '),[]);renderNotes(c,[note]);c.append(action('Rename Chapter',async()=>{const title=prompt('Chapter name',note.chapter_title)?.trim();if(!title)return;await query(db.from('notes').update({chapter_title:title}).eq('id',note.id));await refreshAdmin()}),action(note.is_published?'Unpublish':'Publish',async()=>{await query(db.from('notes').update({is_published:!note.is_published}).eq('id',note.id));await refreshAdmin()}),action('Replace PDF',()=>replacePDF(note)),action('Delete Note',async()=>{if(!confirm('Delete this note permanently?'))return;await query(db.from('notes').delete().eq('id',note.id));try{await query(db.storage.from('chapter-notes').remove([note.file_path]))}catch(e){alert('Note deleted, but file cleanup failed: '+e.message)}await refreshAdmin()}))}if(!notes.length)box.textContent='No notes uploaded yet.';await loadAdminStreams()}
+async function renameRow(table,row){const name=prompt('New name',row.name)?.trim();if(!name)return;await query(db.from(table).update({name}).eq('id',row.id));await refreshAdmin()}
+async function toggleRow(table,row){if(!confirm((row.is_active?'Deactivate ':'Reactivate ')+row.name+'?'))return;await query(db.from(table).update({is_active:!row.is_active}).eq('id',row.id));await refreshAdmin()}
+function replacePDF(note){const input=document.createElement('input');input.type='file';input.accept='.pdf,application/pdf';input.onchange=async()=>{const file=input.files[0];if(!file)return;try{await requireAdmin();if(!file.name.toLowerCase().endsWith('.pdf'))throw Error('Select a PDF');const path=note.subject_id+'/'+crypto.randomUUID()+'.pdf';await query(db.storage.from('chapter-notes').upload(path,file,{contentType:'application/pdf'}));try{await query(db.from('notes').update({file_path:path}).eq('id',note.id))}catch(e){await db.storage.from('chapter-notes').remove([path]);throw e}try{await query(db.storage.from('chapter-notes').remove([note.file_path]))}catch(e){alert('PDF replaced, but old file cleanup failed: '+e.message)}await refreshAdmin()}catch(e){alert(e.message)}};input.click()}
 </script>
 </body>
 </html>
