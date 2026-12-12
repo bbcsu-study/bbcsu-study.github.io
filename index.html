@@ -719,5 +719,263 @@ async function adminLogin() {
     }
 }
 </script>
+<div id="adminDashboard" style="display:none;">
+
+<header>
+<h1>BBCSU ADMIN DASHBOARD</h1>
+<p>Manage Chapter-wise Study Materials</p>
+</header>
+
+<div class="container">
+<div class="card">
+
+<h2>Upload PDF Notes</h2>
+
+<select id="adminYear" onchange="loadAdminStreams()">
+<option value="">Select Academic Level</option>
+<option value="HS 1st Year">HS 1st Year</option>
+<option value="HS 2nd Year">HS 2nd Year</option>
+<option value="CORE">CORE</option>
+</select>
+
+<select id="adminStream" onchange="loadAdminSubjects()">
+<option value="">Select Stream</option>
+</select>
+
+<select id="adminSubject">
+<option value="">Select Subject</option>
+</select>
+
+<input id="chapterTitle" type="text"
+placeholder="Enter Chapter Name">
+
+<input id="pdfFile" type="file"
+accept=".pdf,application/pdf">
+
+<button class="login-btn"
+onclick="uploadNote(this)">
+UPLOAD PDF
+</button>
+
+<p id="uploadStatus"></p>
+
+</div>
+</div>
+
+<div class="container">
+<div class="card">
+<h2>Uploaded Notes</h2>
+<div id="uploadedNotes"></div>
+</div>
+</div>
+
+<div class="back-area">
+<button class="explore" onclick="adminLogout()">
+LOGOUT
+</button>
+</div>
+
+</div>
+
+<style>
+#adminDashboard select {
+width: 100%;
+padding: 14px;
+margin: 10px 0;
+border: 1px solid #ccc;
+border-radius: 7px;
+background: white;
+font-size: 16px;
+}
+#uploadedNotes {
+overflow-wrap: anywhere;
+}
+</style>
+
+<script>
+async function requireAdmin() {
+const {data, error} = await db.rpc("is_admin");
+if (error || data !== true) {
+throw new Error("Administrator access required.");
+}
+}
+
+const originalAdminLogin = adminLogin;
+
+adminLogin = async function() {
+await originalAdminLogin();
+
+try {
+await requireAdmin();
+
+document.getElementById("adminPassword").value = "";
+document.getElementById("adminLoginPage").style.display = "none";
+document.getElementById("adminDashboard").style.display = "block";
+
+await loadUploadedNotes();
+
+} catch(error) {
+document.getElementById("adminError").innerText = error.message;
+}
+};
+
+function fillOptions(id, rows, placeholder) {
+const select = document.getElementById(id);
+select.replaceChildren(new Option(placeholder, ""));
+
+rows.forEach(row => {
+select.add(new Option(row.name, row.id));
+});
+}
+
+async function loadAdminStreams() {
+const year = document.getElementById("adminYear").value;
+const status = document.getElementById("uploadStatus");
+
+fillOptions("adminStream", [], "Select Stream");
+fillOptions("adminSubject", [], "Select Subject");
+
+if (!year) return;
+
+const {data, error} = await db
+.from("streams")
+.select("id,name")
+.eq("academic_level", year)
+.order("name");
+
+if (error) {
+status.innerText = error.message;
+return;
+}
+
+fillOptions("adminStream", data, "Select Stream");
+}
+
+async function loadAdminSubjects() {
+const stream = document.getElementById("adminStream").value;
+const status = document.getElementById("uploadStatus");
+
+fillOptions("adminSubject", [], "Select Subject");
+
+if (!stream) return;
+
+const {data, error} = await db
+.from("subjects")
+.select("id,name")
+.eq("stream_id", stream)
+.order("name");
+
+if (error) {
+status.innerText = error.message;
+return;
+}
+
+fillOptions("adminSubject", data, "Select Subject");
+}
+
+async function uploadNote(button) {
+const subject = document.getElementById("adminSubject").value;
+const chapter = document.getElementById("chapterTitle").value.trim();
+const file = document.getElementById("pdfFile").files[0];
+const status = document.getElementById("uploadStatus");
+
+if (!subject || !chapter || !file) {
+status.innerText = "Please complete all fields.";
+return;
+}
+
+if (!file.name.toLowerCase().endsWith(".pdf")) {
+status.innerText = "Please select a PDF file.";
+return;
+}
+
+button.disabled = true;
+status.innerText = "Uploading PDF...";
+
+try {
+await requireAdmin();
+
+const path = subject + "/" + crypto.randomUUID() + ".pdf";
+
+const {error: uploadError} = await db.storage
+.from("chapter-notes")
+.upload(path, file, {
+contentType: "application/pdf"
+});
+
+if (uploadError) throw uploadError;
+
+const {error: noteError} = await db
+.from("notes")
+.insert({
+subject_id: subject,
+chapter_title: chapter,
+file_path: path
+});
+
+if (noteError) {
+const {error: cleanupError} = await db.storage
+.from("chapter-notes").remove([path]);
+
+throw new Error(noteError.message +
+(cleanupError ? " Uploaded file cleanup failed." : ""));
+}
+
+status.innerText = "PDF uploaded successfully!";
+
+document.getElementById("chapterTitle").value = "";
+document.getElementById("pdfFile").value = "";
+
+await loadUploadedNotes();
+
+} catch(error) {
+status.innerText = error.message;
+} finally {
+button.disabled = false;
+}
+}
+
+async function loadUploadedNotes() {
+const list = document.getElementById("uploadedNotes");
+
+try {
+await requireAdmin();
+
+const {data, error} = await db
+.from("notes")
+.select("id,chapter_title,file_path")
+.order("created_at", {ascending:false});
+
+if (error) throw error;
+
+list.replaceChildren();
+
+if (!data.length) {
+list.innerText = "No notes uploaded yet.";
+return;
+}
+
+data.forEach(note => {
+const item = document.createElement("p");
+item.innerText = note.chapter_title;
+list.appendChild(item);
+});
+
+} catch(error) {
+list.innerText = error.message;
+}
+}
+
+async function adminLogout() {
+const {error} = await db.auth.signOut();
+
+if (error) {
+alert(error.message);
+return;
+}
+
+location.reload();
+}
+</script>
 </body>
 </html>
