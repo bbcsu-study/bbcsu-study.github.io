@@ -618,5 +618,106 @@ async function login() {
     }
 }
 </script>
+<script>
+const adminButton = document.createElement("button");
+
+adminButton.className = "login-btn";
+adminButton.innerText = "ADMIN LOGIN";
+adminButton.style.marginTop = "15px";
+adminButton.style.background = "#34495e";
+
+document.querySelector(".login-box")
+.appendChild(adminButton);
+
+adminButton.onclick = function () {
+    document.getElementById("loginPage")
+    .style.display = "none";
+
+    document.getElementById("adminLoginPage")
+    .style.display = "flex";
+};
+</script>
+
+<div id="adminLoginPage"
+class="login-page" style="display:none;">
+
+<div class="login-box">
+
+<div class="logo">BBCSU</div>
+
+<h2>Admin Login</h2>
+
+<p>Authorised Administrators Only</p>
+
+<input type="email"
+id="adminEmail"
+placeholder="Enter Admin Email">
+
+<input type="password"
+id="adminPassword"
+placeholder="Enter Password">
+
+<button class="login-btn"
+onclick="adminLogin()">
+LOGIN
+</button>
+
+<p id="adminError"
+style="color:red;"></p>
+
+<button class="explore"
+onclick="backToStudent()">
+Back to Student Login
+</button>
+
+</div>
+</div>
+
+<script>
+function backToStudent() {
+    document.getElementById("adminLoginPage")
+    .style.display = "none";
+
+    showPage("loginPage");
+}
+
+async function adminLogin() {
+    const email = document
+    .getElementById("adminEmail").value.trim();
+
+    const password = document
+    .getElementById("adminPassword").value;
+
+    const message = document
+    .getElementById("adminError");
+
+    message.innerText = "Verifying...";
+
+    try {
+        const { error } =
+        await db.auth.signInWithPassword({
+            email, password
+        });
+
+        if (error) throw error;
+
+        const { data, error: checkError } =
+        await db.rpc("is_admin");
+
+        if (checkError || data !== true) {
+            await db.auth.signOut();
+            throw new Error("Access denied.");
+        }
+
+        message.style.color = "green";
+        message.innerText =
+        "Admin login successful.";
+
+    } catch (error) {
+        message.style.color = "red";
+        message.innerText = error.message;
+    }
+}
+</script>
 </body>
 </html>
