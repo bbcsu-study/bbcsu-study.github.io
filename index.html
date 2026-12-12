@@ -557,9 +557,12 @@ function openNotes(subject) {
 
 
 function goBack() {
-
-    showPage(previousPage);
-
+    if (previousPage === "subjectPage") {
+        showPage("subjectPage");
+        previousPage = "yearPage";
+    } else {
+        showPage(previousPage);
+    }
 }
 
 
